@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresos Fontenla</title><meta name="theme-color" content="#1B2A2F"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<style>
+  :root{--ink:#1B2A2F;--paper:#F4F6F5;--line:#D6DCDA;--in:#1F7A5C;--out:#B3392F;--mut:#5B6B70;--warn:#FFF3D6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 system-ui,sans-serif;min-height:100vh}
+  header{background:var(--ink);color:#fff;padding:18px 20px 16px}
+  header h1{margin:0;font-size:15px;font-weight:800;letter-spacing:.04em}
+  header p{margin:6px 0 0;font-size:22px;font-weight:600}
+  main{padding:20px;max-width:520px;margin:0 auto}
+  h2{font-size:22px;margin:4px 0 14px}
+  p.sub{color:var(--mut);margin:0 0 16px}
+  label{display:block;font-weight:600;margin:16px 0 6px}
+  input[type=text],input[type=tel],input[type=number]{width:100%;font:inherit;font-size:22px;padding:14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus{outline:3px solid #8fc9b5;border-color:var(--in)}
+  .btn{display:block;width:100%;font:inherit;font-weight:800;font-size:19px;padding:18px;border:0;border-radius:12px;background:var(--ink);color:#fff;margin-top:18px;cursor:pointer}
+  .btn:disabled{opacity:.45}
+  .btn.sec{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .person{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+  .person b{font-size:22px;display:block}
+  .person span{color:var(--mut);font-size:15px}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chip{padding:14px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-weight:600;font-size:16px;color:var(--ink);text-align:center;cursor:pointer}
+  .chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .mov{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mov button{padding:26px 8px;border-radius:14px;border:3px solid transparent;font:inherit;font-weight:800;font-size:20px;color:#fff;cursor:pointer;opacity:.55}
+  .mov .i{background:var(--in)}.mov .o{background:var(--out)}
+  .mov button.on{opacity:1;border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
+  .err{background:#FBE4E1;border:2px solid var(--out);color:#6d1d16;border-radius:12px;padding:16px;margin-top:14px}
+  .err b{display:block;font-size:19px;margin-bottom:6px}
+  .ok{background:#fff;border:2px solid var(--in);border-radius:14px;padding:22px;text-align:center}
+  .ok .big{color:var(--in);font-weight:800;font-size:24px;margin:0 0 10px}
+  .ok .n{font-size:26px;font-weight:800;margin:6px 0 14px}
+  .ok table{margin:0 auto;text-align:left;font-size:18px;border-collapse:collapse}
+  .ok td{padding:4px 10px}.ok td:first-child{color:var(--mut)}
+  .spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s 1s linear infinite;margin:30px auto}
+  @keyframes s{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+  .hide{display:none}
+  button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .sel{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px}
+  .sel b{font-size:20px}
+  .sel button{font:inherit;font-weight:700;font-size:15px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .chips.big{gap:8px}.chips.big .chip{padding:12px 8px;font-size:17px}
+  .good{color:var(--in);font-weight:800}
+  .btn.i{background:var(--in)}.btn.o{background:var(--out)}
+  .btn.reg{padding:26px 10px;font-size:22px}
+  .btn.otro{background:#fff;border:2px solid currentColor;padding:14px;font-size:17px;margin-top:22px}
+  .btn.otro.i{color:var(--in)}.btn.otro.o{color:var(--out)}
+  #est{padding:10px 20px;font-size:15px;font-weight:600;background:var(--warn)}
+  .quien{display:block;width:100%;text-align:left;margin-bottom:10px}
+  select{width:100%;font:inherit;padding:14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  @media (prefers-reduced-motion:no-preference){.ok{animation:none}}
+</style></head><body>
+<header><h1>CONTROL DE INGRESOS FONTENLA</h1><p id="sucName">&nbsp;</p></header>
+<div id="est" class="hide" role="status"></div><main id="app"></main>
+<script src="cola.js"></script><script>
+var DEV = [navigator.userAgent, navigator.platform, screen.width + 'x' + screen.height, navigator.language, 'APP'].join(' | ').slice(0, 300);
+var app = document.getElementById('app'), CAT = null, GEO = null, GEOT = 0, GEOP = null, SUC = null, S = {}, PASO = null;
+var QS = (new URLSearchParams(location.search).get('sucursal') || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function el(i) { return document.getElementById(i); }
+function show(h) { app.innerHTML = h; window.scrollTo(0, 0); }
+function dos(n) { return ('0' + n).slice(-2); }
+function hora(t) { var d = new Date(t); return dos(d.getHours()) + ':' + dos(d.getMinutes()); }
+function dia(t) { var d = new Date(t); return dos(d.getDate()) + '/' + dos(d.getMonth() + 1); }
+function nuevoId() {
+  var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  var h = [].map.call(b, function (x) { return dos(x.toString(16)); }).join('');
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
+}
+/* Registro de pasos: solo se manda si la persona NO llegó a fichar. */
+function paso(x) {
+  if (!PASO) PASO = { id: nuevoId(), t: Date.now(), txt: '' };
+  PASO.txt = (PASO.txt + ' · ' + hora(Date.now()) + ' ' + x + (navigator.onLine ? '' : ' (sin red)')).slice(-700);
+  PASO.dni = S.dni || ''; PASO.suc = SUC ? SUC.codigo : QS; PASO.dev = DEV; PASO.t = Date.now();
+  return poner('pasos', PASO).catch(function () {});
+}
+function metros(a, s) {
+  var r = Math.PI / 180, x = Math.pow(Math.sin((s.lat - a.lat) * r / 2), 2) + Math.cos(a.lat * r) * Math.cos(s.lat * r) * Math.pow(Math.sin((s.lng - a.lng) * r / 2), 2);
+  return 12742000 * Math.asin(Math.sqrt(x));
+}
+function leer(op, lim) {
+  return new Promise(function (ok, no) {
+    if (!navigator.geolocation) return no({ code: 0 });
+    var t = setTimeout(function () { no({ code: 3 }); }, lim);
+    navigator.geolocation.getCurrentPosition(function (p) { clearTimeout(t); ok({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); }, function (e) { clearTimeout(t); no({ code: e.code }); }, op);
+  });
+}
+/* El GPS arranca al abrir y trabaja mientras se escribe el DNI. */
+function ubicar() {
+  if (GEO && Date.now() - GEOT < 180000) return Promise.resolve(GEO);
+  return GEOP || (GEOP = leer({ enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 }, 30000)
+    .catch(function (e) { if (e.code === 1) throw e; return leer({ enableHighAccuracy: false, timeout: 8000, maximumAge: 120000 }, 10000); })
+    .then(function (g) { GEOP = null; GEO = g; GEOT = Date.now(); paso('GPS ±' + Math.round(g.acc) + ' m'); elegirSuc(); return g; },
+      function (e) { GEOP = null; paso('GPS falló ' + e.code); throw e; }));
+}
+function elegirSuc() {
+  if (!CAT) return;
+  var l = CAT.sucursales, s = null;
+  if (GEO) l.forEach(function (x) { x.d = metros(GEO, x); if (x.d <= x.radio && (!s || x.d < s.d)) s = x; });
+  SUC = s || SUC || l.filter(function (x) { return x.codigo === QS; })[0] || null;
+  el('sucName').textContent = SUC ? 'Sucursal ' + SUC.nombre : 'Buscando tu sucursal…';
+}
+function estado() {
+  return todos('cola').then(function (l) {
+    var p = l.filter(function (x) { return !x.rechazo; }), r = l.filter(function (x) { return x.rechazo; }), t = '';
+    if (r.length) t = '⚠ No aceptada: ' + r.map(function (x) { return x.d.mov + ' ' + dia(x.t) + ' ' + hora(x.t) + ' — ' + x.rechazo; }).join(' / ') + ' Avisá a administración.';
+    else if (p.length) t = '⏳ ' + p.length + (p.length > 1 ? ' fichadas guardadas' : ' fichada guardada') + ' en este celular. Se envía' + (p.length > 1 ? 'n solas' : ' sola') + ' cuando haya conexión.';
+    el('est').textContent = t; el('est').classList.toggle('hide', !t);
+    if (S.fin) { var x = l.filter(function (y) { return y.id === S.fin; })[0]; el('env') && (el('env').textContent = !x ? '✔ Enviado' : x.rechazo ? 'No aceptada' : 'Guardado en el celular'); }
+  });
+}
+function mandar() { return enviarTodo().catch(function () {}).then(estado); }
+
+/* Un solo paso: quién sos + INGRESO / EGRESO en la misma pantalla. */
+function inicio(otra) {
+  S = {}; PASO = null; paso('abrió');
+  traer('kv', 'gente').then(function (g) {
+    var p = otra === true ? null : ((g && g.v) || [])[0];
+    show((p ? '<div class="person"><span>DNI ' + esc(p.dni) + '</span><b>' + esc(p.nombre) + ' ' + esc(p.apellido) + '</b><span>Último registro: ' + esc(p.mov) + ' ' + dia(p.t) + ' ' + hora(p.t) + '</span></div>'
+        : '<h2>Ingresá tu DNI</h2><label for="dni">Número de DNI (solo números)</label><input id="dni" type="tel" inputmode="numeric" autocomplete="off" maxlength="9">') +
+      '<button type="button" class="btn reg i" data-d="INGRESO">REGISTRAR INGRESO</button><button type="button" class="btn reg o" data-d="EGRESO">REGISTRAR EGRESO</button><div id="msg"></div>' +
+      '<button type="button" class="btn sec" id="motivo" style="margin-top:26px;padding:14px;font-size:16px">Visita, proveedor u otro motivo</button>' +
+      (p ? '<button type="button" class="btn sec" id="otra" style="margin-top:10px;padding:14px;font-size:16px">No soy ' + esc(p.nombre) + '</button>' : ''));
+    var i = el('dni'); if (i) i.oninput = function () { i.value = i.value.replace(/\D/g, ''); };
+    function va(mov) {
+      var d = p ? p.dni : i.value;
+      if (d.length < 6) { el('msg').innerHTML = '<div class="err">Ingresá un DNI válido.</div>'; return; }
+      S.directo = mov; buscar(d);
+    }
+    [].forEach.call(document.querySelectorAll('[data-d]'), function (b) { b.onclick = function () { va(b.dataset.d); }; });
+    el('motivo').onclick = function () { va(''); }; if (p) el('otra').onclick = function () { inicio(true); };
+  });
+  ubicar().catch(function () {});
+}
+function buscar(dni) {
+  S.dni = dni; paso('DNI');
+  show('<div class="spin"></div><p class="sub" style="text-align:center">Un segundo…</p>');
+  var local = traer('kv', 'p:' + dni).then(function (x) { return x && x.v; });
+  var red = SUC && navigator.onLine ? pedir('buscarPersona', [SUC.codigo, dni, GEO, DEV, !GEO], 4000).catch(function () { return null; }) : Promise.resolve(null);
+  Promise.all([local, red]).then(function (a) {
+    var p = a[0], r = a[1];
+    if (r && r.found) { S.nombre = r.nombre; S.apellido = r.apellido; S.motivo = r.motivo || (p && p.motivo) || 'Trabajo'; S.sug = r.sugMov; S.ult = r.ult ? r.ult.mov + ' ' + r.ult.cuando : ''; }
+    if (p && (!r || !r.found)) { S.nombre = p.nombre; S.apellido = p.apellido; S.motivo = p.motivo; }
+    return todos('cola').then(function (l) {
+      var u = l.filter(function (x) { return x.d.dni === dni && !x.rechazo; }).sort(function (x, y) { return y.t - x.t; })[0];
+      if (!u && p && p.t && !(r && r.found)) u = { d: { mov: p.mov }, t: p.t };
+      if (u) { S.ult = u.d.mov + ' ' + dia(u.t) + ' ' + hora(u.t); S.sug = u.d.mov === 'INGRESO' && dia(u.t) === dia(Date.now()) ? 'EGRESO' : 'INGRESO'; }
+      S.nuevo = !S.nombre; S.motivo = S.motivo || 'Trabajo';
+      if (S.directo && !S.nuevo && SUC) fichar(S.directo, true); else datos();
+    });
+  });
+}
+function datos() {
+  var o = S.sug === 'EGRESO' ? ['EGRESO', 'INGRESO'] : ['INGRESO', 'EGRESO'], ms = CAT ? CAT.motivos : ['Trabajo'];
+  show('<div class="person"><span>DNI ' + esc(S.dni) + '</span><b>' + (S.nuevo ? 'Completá tus datos' : esc(S.nombre) + ' ' + esc(S.apellido)) + '</b>' + (S.ult ? '<span>Último registro: ' + esc(S.ult) + '</span>' : '') + '</div>' +
+    (S.nuevo ? '<label for="nom">Nombre</label><input id="nom" type="text" maxlength="60"><label for="ape">Apellido</label><input id="ape" type="text" maxlength="60">' : '') +
+    (!SUC && CAT ? '<label for="suc">¿En qué sucursal estás?</label><select id="suc"><option value="">Elegí…</option>' + CAT.sucursales.map(function (s) { return '<option value="' + esc(s.codigo) + '">' + esc(s.nombre) + '</option>'; }).join('') + '</select>' : '') +
+    '<label for="mot">Motivo</label><select id="mot">' + ms.map(function (m) { return '<option' + (m === S.motivo ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select><input id="otro" type="text" class="hide" maxlength="120" placeholder="Describí el motivo" style="margin-top:10px">' +
+    '<div id="regs">' + o.map(function (m, i) { return '<button type="button" class="btn ' + (m === 'INGRESO' ? 'i' : 'o') + (i ? ' otro' : ' reg') + '" data-v="' + m + '">REGISTRAR ' + m + '</button>'; }).join('') + '</div><div id="msg"></div>');
+  el('mot').onchange = function () { el('otro').classList.toggle('hide', el('mot').value !== 'Otro'); };
+  [].forEach.call(document.querySelectorAll('#regs button'), function (b) { b.onclick = function () { fichar(b.dataset.v); }; });
+}
+function fichar(mov, directo) {
+  var t = Date.now(), e = '';
+  if (directo) { show('<div id="msg"><div class="spin"></div></div>'); S.otro = ''; } else {
+  if (S.nuevo) { S.nombre = el('nom').value.trim(); S.apellido = el('ape').value.trim(); if (!S.nombre || !S.apellido) e = 'Completá nombre y apellido.'; }
+  if (!SUC && el('suc')) { SUC = CAT.sucursales.filter(function (s) { return s.codigo === el('suc').value; })[0] || null; }
+  S.motivo = el('mot').value; S.otro = el('otro').value.trim(); if (S.motivo === 'Otro' && !S.otro) e = e || 'Describí el motivo.';
+  }
+  if (!e && !SUC && !GEOP && !GEO) e = 'Elegí la sucursal.';
+  if (e) { el('msg').innerHTML = '<div class="err" role="alert">' + e + '</div>'; return; }
+  [].forEach.call(document.querySelectorAll('#regs button'), function (b) { b.disabled = true; });
+  paso('tocó ' + mov);
+  if (!GEO) el('msg').innerHTML = '<div class="spin" style="margin:16px auto 8px"></div><p class="sub" style="text-align:center"><b>Registrando ' + mov + '…</b><br>Buscando la ubicación. No cierres.</p>';
+  ubicar().catch(function () { return null; }).then(function (g) {
+    var lejos = g && CAT && SUC && g.acc <= 150 && metros(g, SUC) > SUC.radio;
+    if (!SUC || lejos) {
+      paso('fuera de sucursal'); datos();
+      el('msg').innerHTML = '<div class="err" role="alert"><b>NO QUEDÓ REGISTRADO</b>' + (lejos ? 'Estás a ' + Math.round(metros(g, SUC)) + ' m de ' + esc(SUC.nombre) + '. Acercate y volvé a tocar.' : 'No estás en ninguna sucursal cargada. Elegila y volvé a tocar.') + '</div>'; GEO = null; return;
+    }
+    var id = nuevoId(), d = { sucursal: SUC.codigo, dni: S.dni, nombre: S.nombre, apellido: S.apellido, motivo: S.motivo, motivoOtro: S.otro, mov: mov, geo: g, sinGps: !g || g.acc > 150, dev: DEV };
+    return poner('cola', { id: id, t: t, d: d }).then(function () { return traer('cola', id); }).then(function (x) {
+      if (!x) throw new Error('no guardó');
+      S.fin = id;
+      show('<div class="ok"><p class="big">✔ ' + mov + ' REGISTRADO</p><div class="n">' + esc(S.nombre) + ' ' + esc(S.apellido) + '</div><table><tr><td>Sucursal</td><td><b>' + esc(SUC.nombre) + '</b></td></tr><tr><td>Fecha</td><td><b>' + dia(t) + '</b></td></tr><tr><td>Hora</td><td><b>' + hora(t) + '</b></td></tr><tr><td>Envío</td><td><b id="env">Enviando…</b></td></tr></table></div><button class="btn sec" id="fin">Listo</button>');
+      el('fin').onclick = function () { inicio(); }; el('fin').scrollIntoView({ block: 'nearest' });
+      if (PASO) sacar('pasos', PASO.id).catch(function () {}); PASO = null;
+      var per = { dni: S.dni, nombre: S.nombre, apellido: S.apellido, motivo: S.motivo === 'Otro' ? 'Trabajo' : S.motivo, mov: mov, t: t };
+      poner('kv', { id: 'p:' + S.dni, v: per }).then(function () { return traer('kv', 'gente'); }).then(function (q) {
+        return poner('kv', { id: 'gente', v: [per].concat(((q && q.v) || []).filter(function (y) { return y.dni !== S.dni; })).slice(0, 3) }); }).catch(function () {});
+      if (navigator.serviceWorker) navigator.serviceWorker.ready.then(function (w) { return w.sync && w.sync.register('fichadas'); }).catch(function () {});
+      return mandar();
+    });
+  }).catch(function () { datos(); el('msg').innerHTML = '<div class="err" role="alert"><b>EL CELULAR NO PUDO GUARDAR LA FICHADA</b>Puede ser modo incógnito o memoria llena. Abrí la app desde el ícono y volvé a tocar.</div>'; });
+}
+/* Arranque: usa lo guardado y actualiza el catálogo si hay red. */
+if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(function () {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+traer('kv', 'cat').catch(function () { return null; }).then(function (c) {
+  var primera = !(c && c.v); if (!primera) { CAT = c.v; elegirSuc(); inicio(); }
+  else show('<div class="spin"></div><p class="sub" style="text-align:center">Preparando la app por única vez…</p>');
+  (function bajar(n) {
+    pedir('getCatalogo', [], 15000).then(function (r) { CAT = r; elegirSuc(); return poner('kv', { id: 'cat', v: r }); }).then(function () { if (primera) inicio(); })
+      .catch(function () { if (!primera) return; if (n < 2) return setTimeout(function () { bajar(n + 1); }, 1500); show('<div class="err"><b>La primera vez necesita internet</b>Conectate y tocá Reintentar. Después funciona sin señal.</div><button class="btn" id="re">Reintentar</button>'); el('re').onclick = function () { location.reload(); }; });
+  })(0);
+  mandar();
+});
+window.addEventListener('online', mandar); document.addEventListener('visibilitychange', function () { if (!document.hidden) mandar(); });
+setInterval(function () { todos('cola').then(function (l) { if (l.some(function (x) { return !x.rechazo; })) mandar(); }); }, 20000);
+</script></body></html>
